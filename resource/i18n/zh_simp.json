@@ -38,6 +38,8 @@
   "msg.current_config": "当前配置：{name}",
   "cfg.card.file": "配置文件",
   "cfg.card.panel": "面板",
+  "cfg.card.data": "数据",
+  "cfg.adv.title": "高级设置",
   "cfg.card.alert": "告警",
   "cfg.card.layout": "布局",
   "cfg.card.font": "字体",

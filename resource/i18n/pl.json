@@ -38,6 +38,8 @@
   "msg.current_config": "Bieżąca konfiguracja: {name}",
   "cfg.card.file": "Plik konfiguracji",
   "cfg.card.panel": "Panele",
+  "cfg.card.data": "Dane",
+  "cfg.adv.title": "Ustawienia zaawansowane",
   "cfg.card.alert": "Ostrzeżenia",
   "cfg.card.layout": "Układ",
   "cfg.card.font": "Czcionka",

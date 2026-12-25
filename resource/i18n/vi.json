@@ -38,6 +38,8 @@
   "msg.current_config": "Cấu hình hiện tại: {name}",
   "cfg.card.file": "Tệp cấu hình",
   "cfg.card.panel": "Bảng hiển thị",
+  "cfg.card.data": "Dữ liệu",
+  "cfg.adv.title": "Cài đặt nâng cao",
   "cfg.card.alert": "Cảnh báo",
   "cfg.card.layout": "Bố cục",
   "cfg.card.font": "Phông chữ",

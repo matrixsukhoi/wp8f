@@ -38,6 +38,8 @@
   "msg.current_config": "Текущая конфигурация: {name}",
   "cfg.card.file": "Файл конфигурации",
   "cfg.card.panel": "Панели",
+  "cfg.card.data": "Данные",
+  "cfg.adv.title": "Дополнительные настройки",
   "cfg.card.alert": "Предупреждения",
   "cfg.card.layout": "Раскладка",
   "cfg.card.font": "Шрифт",

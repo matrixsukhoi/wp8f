@@ -38,6 +38,8 @@
   "msg.current_config": "現在の設定：{name}",
   "cfg.card.file": "設定ファイル",
   "cfg.card.panel": "パネル",
+  "cfg.card.data": "データ",
+  "cfg.adv.title": "詳細設定",
   "cfg.card.alert": "警告",
   "cfg.card.layout": "レイアウト",
   "cfg.card.font": "フォント",

@@ -38,6 +38,8 @@
   "msg.current_config": "현재 설정: {name}",
   "cfg.card.file": "설정 파일",
   "cfg.card.panel": "패널",
+  "cfg.card.data": "데이터",
+  "cfg.adv.title": "고급 설정",
   "cfg.card.alert": "경고",
   "cfg.card.layout": "레이아웃",
   "cfg.card.font": "글꼴",

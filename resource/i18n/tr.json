@@ -38,6 +38,8 @@
   "msg.current_config": "Geçerli yapılandırma: {name}",
   "cfg.card.file": "Yapılandırma dosyası",
   "cfg.card.panel": "Paneller",
+  "cfg.card.data": "Veriler",
+  "cfg.adv.title": "Gelişmiş ayarlar",
   "cfg.card.alert": "Uyarılar",
   "cfg.card.layout": "Yerleşim",
   "cfg.card.font": "Yazı tipi",

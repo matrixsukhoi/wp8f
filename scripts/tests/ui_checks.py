@@ -409,6 +409,21 @@ try:
         page.goto(url, wait_until="networkidle")
         page.wait_for_selector("#config-form .card", timeout=15000)
 
+        # KISS：配置器首屏只留常用项（配置文件 + 面板），其余收进「高级设置」折叠区（默认收起）。
+        adv0 = page.evaluate("""() => {
+          const d = document.getElementById('cfg-adv');
+          return d ? { open: d.open, cards: d.querySelectorAll('.card').length } : null;
+        }""")
+        check("配置器有「高级设置」折叠区且默认收起（高级卡片都在里面）",
+              adv0 is not None and adv0["open"] is False and adv0["cards"] >= 5, str(adv0))
+        # 后面的几何/交互检查要量里面的卡片：展开它。展开状态记在 localStorage，刷新后仍保持。
+        page.evaluate("""() => {
+          const d = document.getElementById('cfg-adv');
+          if (d) d.open = true;
+          localStorage.setItem('wp8f.advOpen', '1');
+        }""")
+        page.wait_for_timeout(200)
+
         # ---- 3) 底部按钮右下角 ----
         geo = page.evaluate("""() => {
           const bar = document.querySelector('.actionbar').getBoundingClientRect();

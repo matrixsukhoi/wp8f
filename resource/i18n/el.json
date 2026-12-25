@@ -38,6 +38,8 @@
   "msg.current_config": "Τρέχουσα διαμόρφωση: {name}",
   "cfg.card.file": "Αρχείο διαμόρφωσης",
   "cfg.card.panel": "Πίνακες",
+  "cfg.card.data": "Δεδομένα",
+  "cfg.adv.title": "Προηγμένες ρυθμίσεις",
   "cfg.card.alert": "Προειδοποιήσεις",
   "cfg.card.layout": "Διάταξη",
   "cfg.card.font": "Γραμματοσειρά",

@@ -232,6 +232,10 @@ cfgSelect.addEventListener("change", (e) => {
   loadConfig(e.target.value);
 });
 
+// 「高级设置」折叠区的展开状态（KISS：首屏只留常用项；用户展开过一次就记住）。
+let ADVANCED_OPEN = false;
+try { ADVANCED_OPEN = localStorage.getItem("wp8f.advOpen") === "1"; } catch (e) { /* ignore */ }
+
 function renderForm(content) {
   let cfg = {};
   try { cfg = JSON.parse(content); } catch (e) { return; }
@@ -243,17 +247,19 @@ function renderForm(content) {
   // 键 = 语言无关的卡片 id（挂 `data-card-id`，CSS 与布局探针用），值 = 标题的 i18n 键。
   // `data-card` 仍写标题，是为了让既有探针的 `[data-card="布局"]` 在 zh-CN 下继续可用。
   const CARDS = [
-    ["panel", "cfg.card.panel"], ["alert", "cfg.card.alert"], ["layout", "cfg.card.layout"],
-    ["font", "cfg.card.font"], ["record", "cfg.card.record"],
+    ["panel", "cfg.card.panel"], ["data", "cfg.card.data"], ["alert", "cfg.card.alert"],
+    ["layout", "cfg.card.layout"], ["font", "cfg.card.font"], ["record", "cfg.card.record"],
     ["datalink", "cfg.card.datalink"], ["color", "cfg.card.color"],
   ];
+  // KISS：首屏只留「面板」一张常用卡（HUD 类型 + 四个面板开关 + HUD 语言），
+  // 其余（数据刷新 / 告警 / 布局 / 字体 / 记录 / 数据链 / 颜色）全部收进「高级设置」折叠区。
+  const BASIC_CARDS = ["panel"];
   const groups = Object.fromEntries(CARDS.map(([id]) => [id, []]));
   // 卡片标题右侧的小字说明（占用标题行，不额外占一行高度）
   const CARD_HINT = {
     color: () => t("cfg.hint.color_format"),
-    // 环形缓冲槽数（`ring.frames` / `ring.map_samples`）放**标题行**：加一行会让整页多 30px，
-    // layout_check 的"一屏放下"放不下（与颜色卡片的格式提示、字体卡片的字体下拉同一手法）。
-    panel: () => `${t("cfg.lbl.ring_slots")} ` + ringNum("ring.frames") + ringNum("ring.map_samples"),
+    // 环形缓冲槽数（`ring.frames` / `ring.map_samples`）放**标题行**：加一行会让卡片多 30px。
+    data: () => `${t("cfg.lbl.ring_slots")} ` + ringNum("ring.frames") + ringNum("ring.map_samples"),
   };
   // 标题行里的窄数字输入：缺键展示 32（= Rust 侧 `RingConfig::default()`），
   // 上下限 2–256 与 `RingConfig::{frames,map_samples}_clamped()` 同口径。
@@ -368,12 +374,12 @@ function renderForm(content) {
   check("panel", t("cfg.lbl.map"), "map_enabled");
   check("panel", t("cfg.lbl.datalink_panel"), "datalink_panel_enabled");
   hudType();
-  slider("panel", t("cfg.lbl.refresh_hz"), "refresh_hz", 5, 60, 1, 30);
+  slider("data", t("cfg.lbl.refresh_hz"), "refresh_hz", 5, 60, 1, 30);
   // 地图记录间隔（每多少数据帧记录一次地图对象）：最小 1 = 每帧记录，缺键时展示 8
   // （= serde 默认 `MAP_OBJ_INTERVAL_FRAME`，Rust 侧由
   // `default_map_obj_record_every_frames()` 提供），上限 = 1 秒的数据帧数
   // （= 数据刷新率，随 refresh_hz 变；越界在 sync 里夹紧）。
-  slider("panel", t("cfg.lbl.map_record_frames"), "map_obj_record_every_frames", 1,
+  slider("data", t("cfg.lbl.map_record_frames"), "map_obj_record_every_frames", 1,
          mapObjRecordEveryMax(refreshHzCfg()), 1, 8);
   // HUD 语言文件（C）：**core 启动时读的那份 json** —— 配置键 `hud_lang_path`。
   // 值写 `resource/lang/` 下的**完整相对路径**（`resource/lang/zh.json`），下拉里**只显示 `zh`/`en`**
@@ -426,27 +432,44 @@ function renderForm(content) {
   check("record", t("cfg.lbl.record"), "record.enabled");
   // 记录内存池的**初始**容量（MiB，默认 8）：记录期间只往内存池追加 CSV 行、结束才写盘
   slider("record", t("cfg.lbl.pool_mb"), "record.pool_mb", 1, 64, 1, 8);
-  $("#config-form").innerHTML = CARDS
+  // 卡片渲染（每张卡的结构不变），再按 BASIC_CARDS 分成「首屏常用」与「高级设置」两块。
+  const renderCard = ({ id, title, rows }) => {
+    const cls = "card";
+    const hint = CARD_HINT[id] ? `<span class="h3-hint">${CARD_HINT[id]()}</span>` : "";
+    // 字体卡片：字体下拉放标题行（`font_path` 是配置键，走通用的 data-key 处理器）
+    const hSel = id === "font"
+      ? `<select class="h3-sel" data-key="font_path" title="${esc(t("cfg.lbl.font_family"))}">` +
+        `${fontOptions(String(getv(cfg, "font_path") ?? ""))}</select>`
+      : "";
+    // 数据链 / 飞行记录：勾选"启用"后才展开子项
+    if (id === "datalink" || id === "record") {
+      const enKey = id === "datalink" ? "datalink.enabled" : "record.enabled";
+      const open = getv(cfg, enKey) ? "grid" : "none";
+      return `<div class="${cls}" data-card="${esc(title)}" data-card-id="${id}"><h3>${esc(title)}${hint}${hSel}</h3><div class="grid">${rows[0]}</div>` +
+        `<div class="grid sub" data-sub="${enKey}" style="display:${open}">${rows.slice(1).join("")}</div></div>`;
+    }
+    return `<div class="${cls}" data-card="${esc(title)}" data-card-id="${id}"><h3>${esc(title)}${hint}${hSel}</h3><div class="grid">${rows.join("")}</div></div>`;
+  };
+
+  const allCards = CARDS
     .map(([id, titleKey]) => ({ id, title: t(titleKey), rows: groups[id] }))
-    .filter((c) => c.rows.length)
-    .map(({ id, title, rows }) => {
-      const cls = "card";
-      const hint = CARD_HINT[id] ? `<span class="h3-hint">${CARD_HINT[id]()}</span>` : "";
-      // 字体卡片：字体下拉放标题行（`font_path` 是配置键，走通用的 data-key 处理器）
-      const hSel = id === "font"
-        ? `<select class="h3-sel" data-key="font_path" title="${esc(t("cfg.lbl.font_family"))}">` +
-          `${fontOptions(String(getv(cfg, "font_path") ?? ""))}</select>`
-        : "";
-      // 数据链 / 飞行记录：勾选"启用"后才展开子项
-      if (id === "datalink" || id === "record") {
-        const enKey = id === "datalink" ? "datalink.enabled" : "record.enabled";
-        const open = getv(cfg, enKey) ? "grid" : "none";
-        return `<div class="${cls}" data-card="${esc(title)}" data-card-id="${id}"><h3>${esc(title)}${hint}${hSel}</h3><div class="grid">${rows[0]}</div>` +
-          `<div class="grid sub" data-sub="${enKey}" style="display:${open}">${rows.slice(1).join("")}</div></div>`;
-      }
-      return `<div class="${cls}" data-card="${esc(title)}" data-card-id="${id}"><h3>${esc(title)}${hint}${hSel}</h3><div class="grid">${rows.join("")}</div></div>`;
-    })
-    .join("");
+    .filter((c) => c.rows.length);
+  const basicCards = allCards.filter((c) => BASIC_CARDS.includes(c.id));
+  const advancedCards = allCards.filter((c) => !BASIC_CARDS.includes(c.id));
+  // 高级设置默认收起（KISS：首屏只留常用项）；展开状态记在 localStorage，重渲染/刷新后保持。
+  const advancedHtml = advancedCards.length
+    ? `<details class="cfg-adv" id="cfg-adv"${ADVANCED_OPEN ? " open" : ""}>` +
+      `<summary>${t("cfg.adv.title")}</summary>` +
+      `<div class="cfg-grid">${advancedCards.map(renderCard).join("")}</div></details>`
+    : "";
+  $("#config-form").innerHTML = basicCards.map(renderCard).join("") + advancedHtml;
+  const advEl = document.getElementById("cfg-adv");
+  if (advEl) {
+    advEl.addEventListener("toggle", () => {
+      ADVANCED_OPEN = advEl.open;
+      try { localStorage.setItem("wp8f.advOpen", advEl.open ? "1" : "0"); } catch (e) { /* 隐私模式忽略 */ }
+    });
+  }
 
   $("#config-form").querySelectorAll("input, select").forEach((inp) => {
     // 单选组（HUD 类型）自己没有 data-key：它的事件处理器在下面单独绑
