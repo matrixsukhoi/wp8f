@@ -447,6 +447,7 @@
   "update.err.discard": "Échec du nettoyage du dossier de téléchargement : {err}",
   "update.discarded": "Dossier de téléchargement effacé (data_new et le dossier temporaire)",
   "update.err.network": "Réseau indisponible (toutes les sources ont échoué)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Vérification échouée (taille ou contenu différents)",
   "update.err.disk": "Espace disque insuffisant",
   "update.err.permission": "Permission refusée (répertoire peut-être utilisé)",

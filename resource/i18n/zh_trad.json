@@ -447,6 +447,7 @@
   "update.err.discard": "清理下載目錄失敗：{err}",
   "update.discarded": "已清除下載目錄（data_new 與暫存目錄）",
   "update.err.network": "網路不可用（所有來源都失敗）",
+  "update.err.manifest": "取得更新清單失敗（GitHub API 可能限流），請稍後再試",
   "update.err.verify": "驗證失敗（大小或內容不符）",
   "update.err.disk": "磁碟空間不足",
   "update.err.permission": "權限不足（目錄可能被占用）",

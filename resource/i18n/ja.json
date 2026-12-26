@@ -447,6 +447,7 @@
   "update.err.discard": "ダウンロードディレクトリの削除に失敗：{err}",
   "update.discarded": "ダウンロードディレクトリを削除しました（data_new と一時ディレクトリ）",
   "update.err.network": "ネットワークが利用できません（すべての取得元が失敗）",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "検証失敗（サイズまたは内容が不一致）",
   "update.err.disk": "ディスク容量不足",
   "update.err.permission": "権限がありません（ディレクトリが使用中の可能性）",

@@ -209,6 +209,9 @@ pub struct UpdateManager {
     attempts: std::sync::atomic::AtomicU32,
     /// 某个源连续失败多少次后本轮停用
     source_fail_limit: std::sync::atomic::AtomicU32,
+    /// JS 侧（`gui/static/update.js` 增量比对时）预取的 GitHub 清单：`POST /api/update/manifest`
+    /// 放进来；下载线程优先用它，不再重复拉 git-trees（api.github.com 有 60 次/小时配额）。
+    prefetched_manifest: Mutex<Option<Manifest>>,
 }
 
 impl UpdateManager {
@@ -247,6 +250,7 @@ impl UpdateManager {
             concurrency: std::sync::atomic::AtomicU32::new(6),
             attempts: std::sync::atomic::AtomicU32::new(3),
             source_fail_limit: std::sync::atomic::AtomicU32::new(5),
+            prefetched_manifest: Mutex::new(None),
         })
     }
 
@@ -267,6 +271,29 @@ impl UpdateManager {
 
     pub fn paths(&self) -> &UpdatePaths {
         &self.paths
+    }
+
+    /// 收下 JS 侧预取的清单（`rel` 相对数据根；`upstream = "aces.vromfs.bin_u/" + rel`）。
+    /// 下载线程在 `download_pipeline` 里会优先用它，避免同一份 git-trees 拉两次。
+    pub fn set_prefetched_manifest(&self, entries: Vec<(String, Option<u64>, Option<String>)>) {
+        let mut es: Vec<manifest::ManifestEntry> = entries
+            .into_iter()
+            .map(|(rel, size, sha)| {
+                let upstream = format!("{}/{}", manifest::UPSTREAM_ROOT, rel);
+                manifest::ManifestEntry { rel, upstream, size, sha }
+            })
+            .collect();
+        es.sort_by(|a, b| a.rel.cmp(&b.rel));
+        let total_bytes = es.iter().map(|e| e.size.unwrap_or(0)).sum();
+        let m = manifest::Manifest {
+            entries: es,
+            total_bytes,
+            source: manifest::ManifestSource::GithubTree,
+            note: "GitHub git-trees（JS 预取清单）".to_string(),
+        };
+        if let Ok(mut g) = self.prefetched_manifest.lock() {
+            *g = Some(m);
+        }
     }
 
     /// 写一行 `[UPDATE] …`（前缀是"距本次启动的秒数"，便于看耗时）。
@@ -502,16 +529,26 @@ impl UpdateManager {
         let transport: &dyn Transport = self.transport.as_ref();
         let log = |line: String| self.push_log(line);
 
-        let m = manifest::fetch_manifest(
-            transport,
-            manifest::REPO,
-            tag,
-            &manifest::Subset::all(),
-            &self.paths.tmp_dir,
-            &self.paths.data_root,
-            &self.api_base,
-            cancel,
-        )?;
+        // JS 侧做增量比对时已经拉过同一份 GitHub git-trees 清单（POST /api/update/manifest）：
+        // 直接用，不再重复请求 api.github.com（配额 60 次/小时，不能浪费在重复拉取上）。
+        let prefetched = self
+            .prefetched_manifest
+            .lock()
+            .ok()
+            .and_then(|mut g| g.take());
+        let m = match prefetched {
+            Some(m) if !m.entries.is_empty() => m,
+            _ => manifest::fetch_manifest(
+                transport,
+                manifest::REPO,
+                tag,
+                &manifest::Subset::all(),
+                &self.paths.tmp_dir,
+                &self.paths.data_root,
+                &self.api_base,
+                cancel,
+            )?,
+        };
         self.push_log(format!("[UPDATE] 清单：{}（{} 个文件 / {}）", m.note, m.entries.len(), download::human_bytes(m.total_bytes)));
         self.set_manifest(m.clone());
 

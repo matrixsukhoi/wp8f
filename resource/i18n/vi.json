@@ -447,6 +447,7 @@
   "update.err.discard": "Dọn thư mục tải về thất bại: {err}",
   "update.discarded": "Đã xóa thư mục tải về (data_new và thư mục tạm)",
   "update.err.network": "Mạng không khả dụng (mọi nguồn đều thất bại)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Xác minh thất bại (kích thước hoặc nội dung không khớp)",
   "update.err.disk": "Không đủ dung lượng đĩa",
   "update.err.permission": "Không đủ quyền (thư mục có thể đang bị chiếm dụng)",

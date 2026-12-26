@@ -447,6 +447,7 @@
   "update.err.discard": "Αποτυχία καθαρισμού του φακέλου λήψης: {err}",
   "update.discarded": "Ο φάκελος λήψης καθαρίστηκε (data_new και ο προσωρινός φάκελος)",
   "update.err.network": "Το δίκτυο δεν είναι διαθέσιμο (απέτυχαν όλες οι πηγές)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Αποτυχία επαλήθευσης (μέγεθος ή περιεχόμενο)",
   "update.err.disk": "Ανεπαρκής χώρος δίσκου",
   "update.err.permission": "Άρνηση πρόσβασης (ο κατάλογος ίσως είναι σε χρήση)",

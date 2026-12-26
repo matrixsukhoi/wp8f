@@ -447,6 +447,7 @@
   "update.err.discard": "Falha ao limpar a pasta de descarregamento: {err}",
   "update.discarded": "Pasta de descarregamento limpa (data_new e pasta temporária)",
   "update.err.network": "Rede indisponível (todas as fontes falharam)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Falha na verificação (tamanho ou conteúdo não coincidem)",
   "update.err.disk": "Espaço em disco insuficiente",
   "update.err.permission": "Permissões insuficientes (a pasta pode estar em uso)",

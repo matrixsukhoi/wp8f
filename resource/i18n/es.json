@@ -447,6 +447,7 @@
   "update.err.discard": "No se pudo limpiar la carpeta de descarga: {err}",
   "update.discarded": "Carpeta de descarga limpiada (data_new y la carpeta temporal)",
   "update.err.network": "Red no disponible (fallaron todas las fuentes)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Verificación fallida (tamaño o contenido no coinciden)",
   "update.err.disk": "Espacio en disco insuficiente",
   "update.err.permission": "Permiso denegado (el directorio puede estar en uso)",

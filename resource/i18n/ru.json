@@ -447,6 +447,7 @@
   "update.err.discard": "Не удалось очистить каталог загрузки: {err}",
   "update.discarded": "Каталог загрузки очищен (data_new и временный каталог)",
   "update.err.network": "Сеть недоступна (все источники не сработали)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Ошибка проверки (размер или содержимое не совпадают)",
   "update.err.disk": "Недостаточно места на диске",
   "update.err.permission": "Нет прав (возможно, каталог занят)",

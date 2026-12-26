@@ -447,6 +447,7 @@
   "update.err.discard": "Pulizia della cartella di download non riuscita: {err}",
   "update.discarded": "Cartella di download eliminata (data_new e cartella temporanea)",
   "update.err.network": "Rete non disponibile (tutte le fonti hanno fallito)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Verifica fallita (dimensione o contenuto non corrispondono)",
   "update.err.disk": "Spazio su disco insufficiente",
   "update.err.permission": "Permesso negato (la cartella potrebbe essere in uso)",

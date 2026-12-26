@@ -123,6 +123,8 @@ pub fn route(app: &Arc<App>, stream: &mut TcpStream, req: &Request) -> bool {
         // 交给这里从 data 复制到 data_new（下载器看到暂存里已有且校验通过的文件就会跳过）。
         ("GET", "/api/update/local-files") => respond(stream, &local_files_json(m)),
         ("POST", "/api/update/seed") => respond(stream, &seed_staging(m, &req.json())),
+        // JS 侧增量比对时拉到的 GitHub 清单交给更新器：下载线程直接用它，不再重复请求 API
+        ("POST", "/api/update/manifest") => respond(stream, &accept_manifest(m, &req.json())),
         ("GET", "/api/update/status") => {
             respond(stream, &json!({ "ok": true, "status": status_json(app, m) }));
         }
@@ -185,6 +187,22 @@ pub fn route(app: &Arc<App>, stream: &mut TcpStream, req: &Request) -> bool {
 // 给的本机清单按 git blob sha1 比对，把「内容没变」的文件列出来交给 `seed` 复制进暂存区。
 // 之后照常 `/api/update/start`：下载器发现暂存里已有且校验通过的文件会直接跳过 ——
 // 只下真正变了的文件。Rust 这一侧只做本地文件的事（列目录 / 复制）。
+
+/// 收下 JS 侧预取的 GitHub git-trees 清单 → `UpdateManager::set_prefetched_manifest`。
+fn accept_manifest(m: &UpdateManager, body: &Value) -> Value {
+    let mut entries = Vec::new();
+    if let Some(arr) = body.get("entries").and_then(|v| v.as_array()) {
+        for e in arr {
+            let Some(a) = e.as_array() else { continue };
+            let Some(rel) = a.first().and_then(|v| v.as_str()) else { continue };
+            let size = a.get(1).and_then(|v| v.as_u64());
+            let sha = a.get(2).and_then(|v| v.as_str()).map(|s| s.to_string());
+            entries.push((rel.to_string(), size, sha));
+        }
+    }
+    m.set_prefetched_manifest(entries);
+    json!({ "ok": true })
+}
 
 fn local_files_json(m: &UpdateManager) -> Value {
     let root = m.paths().data_root.clone();

@@ -246,28 +246,25 @@ async function upRemoteManifest(tag) {
   return out;
 }
 
-/** 把「本地 sha1 == 远端 blob sha」的文件交给 host 复制进 data_new。
- *  成功返回 {reuse,total}；任何一步失败都返回 null —— 退回照旧的全量下载，不阻塞更新。 */
+/** 把「本地 sha1 == 远端 blob sha」的文件交给 host 复制进 data_new；并把这份清单交给 host，
+ *  下载线程直接复用（不再请求第二次 api.github.com）。**失败就抛错**，由调用方提示并中止 ——
+ *  绝不悄悄退回全量下载。 */
 async function upSeedStaging(tag) {
-  if (!tag) return null;
-  try {
-    const remote = await upRemoteManifest(tag);
-    const loc = await (await fetch("/api/update/local-files")).json();
-    if (!loc.ok || !loc.files) return null;
-    const localSha = new Map(loc.files.map((f) => [f[0], f[2]]));
-    const rels = [];
-    let bytes = 0;
-    for (const e of remote) {
-      if (e.sha && localSha.get(e.rel) === e.sha) { rels.push(e.rel); bytes += e.size; }
-    }
-    if (rels.length) {
-      const d = await upApi("/api/update/seed", { rels });
-      if (!d.ok) return null;
-    }
-    return { reuse: rels.length, total: remote.length, bytes };
-  } catch (e) {
-    return null;
+  const remote = await upRemoteManifest(tag);
+  await upApi("/api/update/manifest", { tag, entries: remote.map((e) => [e.rel, e.size, e.sha]) });
+  const loc = await (await fetch("/api/update/local-files")).json();
+  if (!loc.ok || !loc.files) throw new Error("local-files");
+  const localSha = new Map(loc.files.map((f) => [f[0], f[2]]));
+  const rels = [];
+  let bytes = 0;
+  for (const e of remote) {
+    if (e.sha && localSha.get(e.rel) === e.sha) { rels.push(e.rel); bytes += e.size; }
   }
+  if (rels.length) {
+    const d = await upApi("/api/update/seed", { rels });
+    if (!d.ok) throw new Error("seed");
+  }
+  return { reuse: rels.length, total: remote.length, bytes };
 }
 
 /** 动作：check / start / cancel */
@@ -278,10 +275,17 @@ async function upAct(what) {
     const body = what === "start" && up.status && up.status.remote_version
       ? { tag: up.status.remote_version }
       : {};
-    if (what === "start") {
+    if (what === "start" && body.tag) {
       // 增量：先把「内容没变」的文件从 data 复制进 data_new（下载器会跳过它们，只下变了的）。
       msgShow(upT("update.compared"), true);
-      const seed = await upSeedStaging(body.tag);
+      let seed;
+      try {
+        seed = await upSeedStaging(body.tag);
+      } catch (e) {
+        // 清单拿不到 / 比对失败 → 明确报错并中止（不悄悄退回全量下载）
+        msgShow(upT("update.err.manifest") + " — " + e, false);
+        return;
+      }
       if (seed && seed.reuse) {
         msgShow(upT("update.incremental", { reuse: seed.reuse, total: seed.total }), true);
       }

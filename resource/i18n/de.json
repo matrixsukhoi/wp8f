@@ -447,6 +447,7 @@
   "update.err.discard": "Der Download-Ordner konnte nicht geleert werden: {err}",
   "update.discarded": "Download-Ordner geleert (data_new und der temporäre Ordner)",
   "update.err.network": "Netzwerk nicht verfügbar (alle Quellen fehlgeschlagen)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Prüfung fehlgeschlagen (Größe oder Inhalt stimmt nicht)",
   "update.err.disk": "Nicht genügend Speicherplatz",
   "update.err.permission": "Keine Berechtigung (das Verzeichnis wird möglicherweise verwendet)",

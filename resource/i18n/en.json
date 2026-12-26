@@ -447,6 +447,7 @@
   "update.err.discard": "Failed to clear the download folder: {err}",
   "update.discarded": "Download folder cleared (data_new and the temp folder)",
   "update.err.network": "Network unavailable (all sources failed)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Verification failed (size or content mismatch)",
   "update.err.disk": "Not enough disk space",
   "update.err.permission": "Permission denied (the directory may be in use)",

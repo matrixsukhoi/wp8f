@@ -447,6 +447,7 @@
   "update.err.discard": "İndirme klasörü temizlenemedi: {err}",
   "update.discarded": "İndirme klasörü temizlendi (data_new ve geçici klasör)",
   "update.err.network": "Ağ kullanılamıyor (tüm kaynaklar başarısız)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Doğrulama başarısız (boyut veya içerik uyuşmuyor)",
   "update.err.disk": "Yeterli disk alanı yok",
   "update.err.permission": "İzin reddedildi (dizin kullanımda olabilir)",

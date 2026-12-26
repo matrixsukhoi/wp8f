@@ -447,6 +447,7 @@
   "update.err.discard": "Nie udało się wyczyścić katalogu pobierania: {err}",
   "update.discarded": "Katalog pobierania wyczyszczony (data_new i katalog tymczasowy)",
   "update.err.network": "Sieć niedostępna (wszystkie źródła zawiodły)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "Weryfikacja nie powiodła się (niezgodny rozmiar lub zawartość)",
   "update.err.disk": "Za mało miejsca na dysku",
   "update.err.permission": "Brak uprawnień (katalog może być zajęty)",

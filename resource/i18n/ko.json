@@ -447,6 +447,7 @@
   "update.err.discard": "다운로드 폴더 정리 실패: {err}",
   "update.discarded": "다운로드 폴더를 비웠습니다(data_new 및 임시 폴더)",
   "update.err.network": "네트워크를 사용할 수 없습니다(모든 소스 실패)",
+  "update.err.manifest": "Failed to fetch the update manifest (GitHub API may be rate-limited) — try again later",
   "update.err.verify": "검증 실패(크기 또는 내용 불일치)",
   "update.err.disk": "디스크 공간이 부족합니다",
   "update.err.permission": "권한이 부족합니다(디렉터리가 사용 중일 수 있음)",
