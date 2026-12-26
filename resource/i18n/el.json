@@ -407,6 +407,8 @@
   "color.transparent": "{value} → {rgb} (πλήρως διαφανές)",
   "color.alpha": "{value} → {rgb} (διαφάνεια {pct}%)",
   "update.title": "Ενημέρωση βάσης δεδομένων μοντέλων πτήσης",
+  "update.compared": "Comparing local data…",
+  "update.incremental": "Reusing {reuse}/{total} unchanged files — downloading only what changed",
   "update.phase.idle": "Έτοιμο",
   "update.phase.checking": "Έλεγχος…",
   "update.phase.downloading": "Λήψη…",

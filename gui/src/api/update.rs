@@ -119,6 +119,10 @@ pub fn route(app: &Arc<App>, stream: &mut TcpStream, req: &Request) -> bool {
     }
     let m = manager(&app.root);
     match (req.method.as_str(), path) {
+        // 增量更新：JS 侧拿 GitHub tree 清单与 `/api/update/local-files` 比对后，把「未变化」的文件
+        // 交给这里从 data 复制到 data_new（下载器看到暂存里已有且校验通过的文件就会跳过）。
+        ("GET", "/api/update/local-files") => respond(stream, &local_files_json(m)),
+        ("POST", "/api/update/seed") => respond(stream, &seed_staging(m, &req.json())),
         ("GET", "/api/update/status") => {
             respond(stream, &json!({ "ok": true, "status": status_json(app, m) }));
         }
@@ -172,4 +176,129 @@ pub fn route(app: &Arc<App>, stream: &mut TcpStream, req: &Request) -> bool {
         }
     }
     true
+}
+
+
+// ---------------------------------------------------------------- 增量更新 --
+//
+// 「增量」由 `gui/static/update.js` 驱动：它拉 GitHub git-trees 清单、和这里 `local-files`
+// 给的本机清单按 git blob sha1 比对，把「内容没变」的文件列出来交给 `seed` 复制进暂存区。
+// 之后照常 `/api/update/start`：下载器发现暂存里已有且校验通过的文件会直接跳过 ——
+// 只下真正变了的文件。Rust 这一侧只做本地文件的事（列目录 / 复制）。
+
+fn local_files_json(m: &UpdateManager) -> Value {
+    let root = m.paths().data_root.clone();
+    let mut files: Vec<Value> = Vec::new();
+    let mut stack = vec![root.clone()];
+    while let Some(dir) = stack.pop() {
+        let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                stack.push(p);
+                continue;
+            }
+            let Ok(bytes) = std::fs::read(&p) else { continue };
+            let rel = match p.strip_prefix(&root) {
+                Ok(r) => r.to_string_lossy().replace('\\', "/"),
+                Err(_) => continue,
+            };
+            files.push(json!([rel, bytes.len(), git_blob_sha1_hex(&bytes)]));
+        }
+    }
+    json!({ "ok": true, "files": files })
+}
+
+fn seed_staging(m: &UpdateManager, body: &Value) -> Value {
+    let rels = body.get("rels").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let (mut copied, mut skipped) = (0u64, 0u64);
+    for r in rels {
+        let Some(rel) = r.as_str() else { continue };
+        if rel.contains("..") || rel.starts_with('/') || rel.contains(':') || rel.contains('\\') {
+            continue;
+        }
+        let src = m.paths().data_root.join(rel);
+        let dst = m.paths().staging_root.join(rel);
+        if dst.is_file() {
+            skipped += 1;
+            continue;
+        }
+        let Ok(bytes) = std::fs::read(&src) else { continue };
+        if let Some(parent) = dst.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        if std::fs::write(&dst, &bytes).is_err() {
+            continue;
+        }
+        copied += 1;
+    }
+    json!({ "ok": true, "copied": copied, "skipped": skipped })
+}
+
+/// git blob sha1（与 GitHub tree 里的 `sha` 同一个哈希）：`sha1("blob <len>\0" + 内容)`。
+fn git_blob_sha1_hex(bytes: &[u8]) -> String {
+    let mut data = format!("blob {}\0", bytes.len()).into_bytes();
+    data.extend_from_slice(bytes);
+    sha1_hex(&data)
+}
+
+fn sha1_hex(data: &[u8]) -> String {
+    let mut h: [u32; 5] = [0x6745_2301, 0xEFCD_AB89, 0x98BA_DCFE, 0x1032_5476, 0xC3D2_E1F0];
+    let bit_len = (data.len() as u64) * 8;
+    let mut msg = data.to_vec();
+    msg.push(0x80);
+    while msg.len() % 64 != 56 {
+        msg.push(0);
+    }
+    msg.extend_from_slice(&bit_len.to_be_bytes());
+    for chunk in msg.chunks(64) {
+        let mut w = [0u32; 80];
+        for i in 0..16 {
+            w[i] = u32::from_be_bytes([chunk[4 * i], chunk[4 * i + 1], chunk[4 * i + 2], chunk[4 * i + 3]]);
+        }
+        for i in 16..80 {
+            w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
+        }
+        let (mut a, mut b, mut c, mut d, mut e) = (h[0], h[1], h[2], h[3], h[4]);
+        for i in 0..80 {
+            let (f, k) = match i {
+                0..=19 => ((b & c) | ((!b) & d), 0x5A82_7999u32),
+                20..=39 => (b ^ c ^ d, 0x6ED9_EBA1),
+                40..=59 => ((b & c) | (b & d) | (c & d), 0x8F1B_BCDC),
+                _ => (b ^ c ^ d, 0xCA62_C1D6),
+            };
+            let t = a
+                .rotate_left(5)
+                .wrapping_add(f)
+                .wrapping_add(e)
+                .wrapping_add(k)
+                .wrapping_add(w[i]);
+            e = d;
+            d = c;
+            c = b.rotate_left(30);
+            b = a;
+            a = t;
+        }
+        h[0] = h[0].wrapping_add(a);
+        h[1] = h[1].wrapping_add(b);
+        h[2] = h[2].wrapping_add(c);
+        h[3] = h[3].wrapping_add(d);
+        h[4] = h[4].wrapping_add(e);
+    }
+    let mut out = String::with_capacity(40);
+    for v in h {
+        out.push_str(&format!("{:08x}", v));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sha1_matches_git_blob_hash() {
+        assert_eq!(git_blob_sha1_hex(b""), "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391");
+        assert_eq!(git_blob_sha1_hex(b"hello\n"), "ce013625030ba8dba906f756967f9e9ca394464a");
+    }
 }

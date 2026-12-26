@@ -407,6 +407,8 @@
   "color.transparent": "{value} → {rgb}（完全に透明）",
   "color.alpha": "{value} → {rgb}（透明度 {pct}%）",
   "update.title": "フライトモデルデータベースの更新",
+  "update.compared": "Comparing local data…",
+  "update.incremental": "Reusing {reuse}/{total} unchanged files — downloading only what changed",
   "update.phase.idle": "待機中",
   "update.phase.checking": "確認中…",
   "update.phase.downloading": "ダウンロード中…",

@@ -407,6 +407,8 @@
   "color.transparent": "{value} → {rgb}(완전 투명)",
   "color.alpha": "{value} → {rgb}(투명도 {pct}%)",
   "update.title": "비행 모델 데이터베이스 업데이트",
+  "update.compared": "Comparing local data…",
+  "update.incremental": "Reusing {reuse}/{total} unchanged files — downloading only what changed",
   "update.phase.idle": "준비됨",
   "update.phase.checking": "확인 중…",
   "update.phase.downloading": "다운로드 중…",

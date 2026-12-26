@@ -407,6 +407,8 @@
   "color.transparent": "{value} → {rgb} (trong suốt hoàn toàn)",
   "color.alpha": "{value} → {rgb} (độ trong suốt {pct}%)",
   "update.title": "Cập nhật cơ sở dữ liệu mô hình bay",
+  "update.compared": "Comparing local data…",
+  "update.incremental": "Reusing {reuse}/{total} unchanged files — downloading only what changed",
   "update.phase.idle": "Sẵn sàng",
   "update.phase.checking": "Đang kiểm tra…",
   "update.phase.downloading": "Đang tải về…",

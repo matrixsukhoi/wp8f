@@ -407,6 +407,8 @@
   "color.transparent": "{value} → {rgb} (полностью прозрачный)",
   "color.alpha": "{value} → {rgb} (прозрачность {pct}%)",
   "update.title": "Обновление базы данных флайт-моделей",
+  "update.compared": "Comparing local data…",
+  "update.incremental": "Reusing {reuse}/{total} unchanged files — downloading only what changed",
   "update.phase.idle": "Готово",
   "update.phase.checking": "Проверка…",
   "update.phase.downloading": "Загрузка…",

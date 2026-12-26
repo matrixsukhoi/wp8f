@@ -407,6 +407,8 @@
   "color.transparent": "{value} → {rgb}（全透明）",
   "color.alpha": "{value} → {rgb}（透明度 {pct}%）",
   "update.title": "飛行模型資料庫更新",
+  "update.compared": "正在比對本地資料…",
+  "update.incremental": "重用 {reuse}/{total} 個未變檔案，只下載變化部分",
   "update.phase.idle": "就緒",
   "update.phase.checking": "正在檢查…",
   "update.phase.downloading": "正在下載…",

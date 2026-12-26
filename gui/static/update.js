@@ -218,6 +218,58 @@ function upRender(st) {
   }
 }
 
+/* ---------- 增量：拉 GitHub 清单 → 与本地对比（git blob sha1）→ 把没变的复制进暂存 ---------- */
+const UP_GH = "https://api.github.com/repos/gszabi99/War-Thunder-Datamine";
+
+async function upGhJson(url) {
+  const r = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+  if (!r.ok) throw new Error("GitHub " + r.status);
+  return r.json();
+}
+
+/** tag 对应的 git-trees 清单（只 flightmodels / weapons 两棵子树）→ [{rel, sha, size}]。 */
+async function upRemoteManifest(tag) {
+  const dirs = await upGhJson(`${UP_GH}/contents/aces.vromfs.bin_u/gamedata?ref=${encodeURIComponent(tag)}`);
+  const byName = {};
+  for (const d of dirs) if (d.type === "dir") byName[d.name] = d.sha;
+  const out = [];
+  for (const sub of ["flightmodels", "weapons"]) {
+    const sha = byName[sub];
+    if (!sha) continue;
+    const tree = await upGhJson(`${UP_GH}/git/trees/${sha}?recursive=1`);
+    if (tree.truncated) throw new Error("tree truncated");
+    for (const it of (tree.tree || [])) {
+      if (it.type !== "blob") continue;
+      out.push({ rel: `gamedata/${sub}/${it.path}`, sha: it.sha, size: it.size || 0 });
+    }
+  }
+  return out;
+}
+
+/** 把「本地 sha1 == 远端 blob sha」的文件交给 host 复制进 data_new。
+ *  成功返回 {reuse,total}；任何一步失败都返回 null —— 退回照旧的全量下载，不阻塞更新。 */
+async function upSeedStaging(tag) {
+  if (!tag) return null;
+  try {
+    const remote = await upRemoteManifest(tag);
+    const loc = await (await fetch("/api/update/local-files")).json();
+    if (!loc.ok || !loc.files) return null;
+    const localSha = new Map(loc.files.map((f) => [f[0], f[2]]));
+    const rels = [];
+    let bytes = 0;
+    for (const e of remote) {
+      if (e.sha && localSha.get(e.rel) === e.sha) { rels.push(e.rel); bytes += e.size; }
+    }
+    if (rels.length) {
+      const d = await upApi("/api/update/seed", { rels });
+      if (!d.ok) return null;
+    }
+    return { reuse: rels.length, total: remote.length, bytes };
+  } catch (e) {
+    return null;
+  }
+}
+
 /** 动作：check / start / cancel */
 async function upAct(what) {
   if (up.busy) return;
@@ -226,6 +278,14 @@ async function upAct(what) {
     const body = what === "start" && up.status && up.status.remote_version
       ? { tag: up.status.remote_version }
       : {};
+    if (what === "start") {
+      // 增量：先把「内容没变」的文件从 data 复制进 data_new（下载器会跳过它们，只下变了的）。
+      msgShow(upT("update.compared"), true);
+      const seed = await upSeedStaging(body.tag);
+      if (seed && seed.reuse) {
+        msgShow(upT("update.incremental", { reuse: seed.reuse, total: seed.total }), true);
+      }
+    }
     const d = await upApi("/api/update/" + what, body);
     if (d.status) upRender(d.status);
     if (!d.ok && d.error) {

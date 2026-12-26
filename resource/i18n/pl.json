@@ -407,6 +407,8 @@
   "color.transparent": "{value} → {rgb} (w pełni przezroczysty)",
   "color.alpha": "{value} → {rgb} (krycie {pct}%)",
   "update.title": "Aktualizacja bazy danych modelu lotu",
+  "update.compared": "Comparing local data…",
+  "update.incremental": "Reusing {reuse}/{total} unchanged files — downloading only what changed",
   "update.phase.idle": "Gotowe",
   "update.phase.checking": "Sprawdzanie…",
   "update.phase.downloading": "Pobieranie…",

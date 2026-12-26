@@ -407,6 +407,8 @@
   "color.transparent": "{value} → {rgb} (tamamen saydam)",
   "color.alpha": "{value} → {rgb} (saydamlık %{pct})",
   "update.title": "Uçuş modeli veritabanı güncellemesi",
+  "update.compared": "Comparing local data…",
+  "update.incremental": "Reusing {reuse}/{total} unchanged files — downloading only what changed",
   "update.phase.idle": "Hazır",
   "update.phase.checking": "Denetleniyor…",
   "update.phase.downloading": "İndiriliyor…",

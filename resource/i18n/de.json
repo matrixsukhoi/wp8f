@@ -407,6 +407,8 @@
   "color.transparent": "{value} → {rgb} (vollständig transparent)",
   "color.alpha": "{value} → {rgb} (Alpha {pct}%)",
   "update.title": "Aktualisierung der Flugmodell-Datenbank",
+  "update.compared": "Comparing local data…",
+  "update.incremental": "Reusing {reuse}/{total} unchanged files — downloading only what changed",
   "update.phase.idle": "Bereit",
   "update.phase.checking": "Wird geprüft…",
   "update.phase.downloading": "Wird heruntergeladen…",
