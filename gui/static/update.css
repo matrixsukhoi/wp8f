@@ -116,11 +116,3 @@
   white-space: pre-wrap;
   word-break: break-all;
 }
-#fm-update .up-legal {
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px dashed #e2e0d8;
-  font-size: 11px;
-  color: #8f8f88;
-  line-height: 1.5;
-}

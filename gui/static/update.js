@@ -82,7 +82,6 @@ function updateMount() {
       </div>
     </div>
     <pre class="up-log" id="up-log" hidden></pre>
-    <div class="up-legal" id="up-legal"></div>
   `;
   tab.insertBefore(box, tab.firstChild);
 
@@ -109,8 +108,6 @@ function upRenderStatic() {
   });
   const pre = document.getElementById("up-log");
   if (pre) pre.hidden = !up.logOpen;
-  const legal = document.getElementById("up-legal");
-  if (legal) legal.textContent = upT("update.legal");
 }
 
 /** 按钮可用性 + 进度条 + 错误行 */
