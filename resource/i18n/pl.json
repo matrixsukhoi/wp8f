@@ -419,6 +419,7 @@
   "update.phase.failed": "Niepowodzenie",
   "update.check": "S P R A W D Ź   A K T U A L I Z A C J E",
   "update.start": "R O Z P O C Z N I J   P O B I E R A N I E",
+  "update.retry": "Retry",
   "update.cancel": "A N U L U J",
   "update.switch": "P R Z E Ł Ą C Z   N A   P O B R A N E",
   "update.log": "D Z I E N N I K   A K T U A L I Z A C J I",

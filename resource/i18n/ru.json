@@ -419,6 +419,7 @@
   "update.phase.failed": "Ошибка",
   "update.check": "Проверить обновления",
   "update.start": "Начать загрузку",
+  "update.retry": "Retry",
   "update.cancel": "Отмена",
   "update.switch": "О Б Н О В И Т Ь   Д О   З А Г Р У Ж Е Н Н О Й   В Е Р С И И",
   "update.log": "Журнал обновления",

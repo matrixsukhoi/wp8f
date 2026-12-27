@@ -419,6 +419,7 @@
   "update.phase.failed": "Başarısız",
   "update.check": "Güncellemeleri denetle",
   "update.start": "İndirmeyi başlat",
+  "update.retry": "Retry",
   "update.cancel": "İptal",
   "update.switch": "İ N D İ R İ L E N   S Ü R Ü M E   G E Ç",
   "update.log": "Güncelleme günlüğü",

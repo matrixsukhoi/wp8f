@@ -419,6 +419,7 @@
   "update.phase.failed": "失敗",
   "update.check": "更新を確認",
   "update.start": "ダウンロード開始",
+  "update.retry": "Retry",
   "update.cancel": "キャンセル",
   "update.switch": "ダ ウ ン ロ ー ド 済 み に 更 新",
   "update.log": "更新ログ",

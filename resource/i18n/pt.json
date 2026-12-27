@@ -419,6 +419,7 @@
   "update.phase.failed": "Falhou",
   "update.check": "V E R I F I C A R   A T U A L I Z A Ç Õ E S",
   "update.start": "I N I C I A R   D E S C A R R E G A M E N T O",
+  "update.retry": "Retry",
   "update.cancel": "C A N C E L A R",
   "update.switch": "A T U A L I Z A R   P A R A   O   D E S C A R R E G A D O",
   "update.log": "R E G I S T O   D E   A T U A L I Z A Ç Ã O",

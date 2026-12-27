@@ -419,6 +419,7 @@
   "update.phase.failed": "Échec",
   "update.check": "Rechercher des mises à jour",
   "update.start": "Démarrer le téléchargement",
+  "update.retry": "Retry",
   "update.cancel": "Annuler",
   "update.switch": "M E T T R E   À   J O U R",
   "update.log": "Journal de mise à jour",

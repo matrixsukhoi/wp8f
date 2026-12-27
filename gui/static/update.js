@@ -106,6 +106,9 @@ function upRenderStatic() {
   document.querySelectorAll("#fm-update [data-up]").forEach((el) => {
     el.textContent = upT("update." + el.dataset.up);
   });
+  // 上次没下完 → 「开始下载」按钮改叫「重试」（点了走 retry 续传，不重新开始）
+  const sb = document.getElementById("up-start");
+  if (sb) sb.textContent = upT(upHasLeftover() ? "update.retry" : "update.start");
   const pre = document.getElementById("up-log");
   if (pre) pre.hidden = !up.logOpen;
 }
@@ -267,6 +270,13 @@ async function upSeedStaging(tag) {
   return { reuse: rels.length, total: remote.length, bytes };
 }
 
+/** 上一次有没下完的（失败列表非空 / 暂存有残留且 host 还握着上一轮清单）→ 点「开始下载」走重试续传。 */
+function upHasLeftover() {
+  const st = up.status || {};
+  return (st.failed || []).length > 0 ||
+    (!!st.staging_exists && !st.staging_ready && !!st.manifest && !!st.manifest.note);
+}
+
 /** 动作：check / start / cancel */
 async function upAct(what) {
   if (up.busy) return;
@@ -275,7 +285,9 @@ async function upAct(what) {
     const body = what === "start" && up.status && up.status.remote_version
       ? { tag: up.status.remote_version }
       : {};
-    if (what === "start" && body.tag) {
+    // 上次没下完 → 重试：沿用上一轮清单续传（host 的 retry 端点），不重新比对、不从头下。
+    const retry = what === "start" && upHasLeftover();
+    if (what === "start" && !retry && body.tag) {
       // 增量：先把「内容没变」的文件从 data 复制进 data_new（下载器会跳过它们，只下变了的）。
       msgShow(upT("update.compared"), true);
       let seed;
@@ -290,7 +302,7 @@ async function upAct(what) {
         msgShow(upT("update.incremental", { reuse: seed.reuse, total: seed.total }), true);
       }
     }
-    const d = await upApi("/api/update/" + what, body);
+    const d = await upApi("/api/update/" + (retry ? "retry" : what), body);
     if (d.status) upRender(d.status);
     if (!d.ok && d.error) {
       msgShow(upErrText(d.error), false);

@@ -419,6 +419,7 @@
   "update.phase.failed": "Errore",
   "update.check": "Controlla aggiornamenti",
   "update.start": "Avvia download",
+  "update.retry": "Retry",
   "update.cancel": "Annulla",
   "update.switch": "A G G I O R N A   A I   D A T I   S C A R I C A T I",
   "update.log": "Registro aggiornamenti",

@@ -419,6 +419,7 @@
   "update.phase.failed": "Fehlgeschlagen",
   "update.check": "N A C H   U P D A T E S   S U C H E N",
   "update.start": "D O W N L O A D   S T A R T E N",
+  "update.retry": "Retry",
   "update.cancel": "A B B R E C H E N",
   "update.switch": "A U F   D O W N L O A D   U M S T E L L E N",
   "update.log": "U P D A T E - L O G",

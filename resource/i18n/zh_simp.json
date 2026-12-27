@@ -419,6 +419,7 @@
   "update.phase.failed": "失败",
   "update.check": "检 查 更 新",
   "update.start": "开 始 下 载",
+  "update.retry": "重 试",
   "update.cancel": "取 消",
   "update.switch": "更 新 到 下 载 新 版 本",
   "update.log": "更 新 日 志",

@@ -419,6 +419,7 @@
   "update.phase.failed": "Error",
   "update.check": "Buscar actualizaciones",
   "update.start": "Iniciar descarga",
+  "update.retry": "Retry",
   "update.cancel": "Cancelar",
   "update.switch": "U S A R   L O   D E S C A R G A D O",
   "update.log": "Registro de actualización",

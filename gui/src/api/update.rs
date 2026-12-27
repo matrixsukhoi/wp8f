@@ -56,6 +56,7 @@ fn status_json(app: &Arc<App>, m: &UpdateManager) -> Value {
         "update_available": st.update_available,
         "staging_version": st.staging_version,
         "staging_ready": st.staging_ready,
+        "staging_exists": st.staging_exists,
         "progress": {
             "files_total": st.files_total,
             "files_done": st.files_done,
@@ -145,6 +146,10 @@ pub fn route(app: &Arc<App>, stream: &mut TcpStream, req: &Request) -> bool {
                 Err(e) => fail_with_status(app, stream, m, &e),
             }
         }
+        ("POST", "/api/update/retry") => match m.retry_download() {
+            Ok(()) => ok_with_status(app, stream, m),
+            Err(e) => fail_with_status(app, stream, m, &e),
+        },
         ("POST", "/api/update/cancel") => {
             m.cancel();
             ok_with_status(app, stream, m);

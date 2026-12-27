@@ -419,6 +419,7 @@
   "update.phase.failed": "실패",
   "update.check": "업 데 이 트 확 인",
   "update.start": "다 운 로 드 시 작",
+  "update.retry": "Retry",
   "update.cancel": "취 소",
   "update.switch": "다 운 로 드 한 새 버 전 으 로 업 데 이 트",
   "update.log": "업 데 이 트 로 그",

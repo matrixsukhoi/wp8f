@@ -419,6 +419,7 @@
   "update.phase.failed": "Αποτυχία",
   "update.check": "Έλεγχος ενημερώσεων",
   "update.start": "Έναρξη λήψης",
+  "update.retry": "Retry",
   "update.cancel": "Άκυρο",
   "update.switch": "Ε Ν Η Μ Ε Ρ Ω Σ Η   Σ Τ Α   Λ Η Φ Θ Ε Ν Τ Α",
   "update.log": "Αρχείο ενημέρωσης",

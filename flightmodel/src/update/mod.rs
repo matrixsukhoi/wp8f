@@ -120,6 +120,8 @@ pub struct Status {
     pub staging_version: Option<String>,
     /// 暂存已就绪、可以切换
     pub staging_ready: bool,
+    /// 暂存目录在（有上次没下完的残留 → 点「开始下载」走重试续传，不从头来）
+    pub staging_exists: bool,
     pub files_total: u64,
     pub files_done: u64,
     pub files_failed: u64,
@@ -155,6 +157,7 @@ impl Status {
             update_available: false,
             staging_version: None,
             staging_ready: false,
+            staging_exists: false,
             files_total: 0,
             files_done: 0,
             files_failed: 0,
@@ -379,6 +382,7 @@ impl UpdateManager {
             (Some(s), Some(r)) => s == r,
             _ => false,
         };
+        st.staging_exists = self.paths.staging_root.is_dir();
         st.old_exists = switch::has_old_root(&self.paths.resource_dir);
         let plan = switch::SwitchPlan::new(&self.paths.resource_dir, switch::unix_now());
         st.dropped_top_level = switch::dropped_top_level(&plan);
@@ -479,6 +483,43 @@ impl UpdateManager {
         self.set_error(None);
         self.set_phase(Phase::Downloading);
         self.push_log(format!("[UPDATE] 目标版本 {tag}；暂存目录 {}", self.paths.staging_root.display()));
+
+        let me = Arc::clone(self);
+        let handle = std::thread::Builder::new()
+            .name("wp8f-update".to_string())
+            .spawn(move || me.run_download(tag))
+            .map_err(|e| UpdateError::io(format!("启动下载线程失败：{e}")))?;
+        if let Ok(mut w) = self.worker.lock() {
+            *w = Some(handle);
+        }
+        Ok(())
+    }
+
+    /// 重试上一轮没下完的下载：**不重新拉清单**（用 `core.manifest` 里那份），
+    /// 暂存里已校验通过的文件照旧跳过，只补没下到的 —— 可以反复点。
+    pub fn retry_download(self: &Arc<Self>) -> Result<(), UpdateError> {
+        if self.phase().busy() {
+            return Err(UpdateError::new(net::ErrorKind::Io, "更新器正忙，先取消或等它结束"));
+        }
+        let cached = self.core.lock().ok().and_then(|c| c.manifest.clone());
+        let Some(m) = cached.filter(|m| !m.entries.is_empty()) else {
+            return Err(UpdateError::new(
+                net::ErrorKind::Io,
+                "没有可重试的清单：请先「检查更新」并「开始下载」一次",
+            ));
+        };
+        let tag = self.target_tag()?;
+        if let Ok(mut g) = self.prefetched_manifest.lock() {
+            *g = Some(m);
+        }
+        {
+            let mut p = self.progress.lock().unwrap_or_else(|e| e.into_inner());
+            *p = Progress::default();
+        }
+        self.cancel.store(false, Ordering::Relaxed);
+        self.set_error(None);
+        self.set_phase(Phase::Downloading);
+        self.push_log(format!("[UPDATE] 重试：沿用上一轮的清单（{tag}）；暂存里已校验通过的文件会跳过"));
 
         let me = Arc::clone(self);
         let handle = std::thread::Builder::new()
